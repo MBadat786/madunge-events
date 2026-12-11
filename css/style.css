@@ -217,8 +217,8 @@ button {
 
 .madunge-loader-logo {
     position: relative;
-    width: 100%;
-    aspect-ratio: 1;
+    width: min(430px, 82vw);
+    aspect-ratio: 403 / 140;
     margin: 0 auto;
 }
 
@@ -231,33 +231,23 @@ button {
     object-fit: contain;
     opacity: 0;
     will-change: transform, opacity, filter;
-    animation: madungeLogoAssemble .72s cubic-bezier(.2,.78,.24,1.12) var(--piece-delay) forwards;
+    animation: madungeLogoAssemble .78s cubic-bezier(.2,.78,.24,1.12) var(--piece-delay) forwards;
 }
 
-/* Each image layer is clipped to one real part of the supplied logo. */
 .logo-mark-left {
-    clip-path: polygon(14.5% 51.5%, 22.7% 51.5%, 22.7% 73.5%, 14.5% 73.5%);
-    --piece-x: -90px; --piece-y: 30px; --piece-r: -18deg; --piece-delay: .08s;
+    --piece-x: -105px; --piece-y: 45px; --piece-r: -24deg; --piece-delay: .12s;
 }
-
-.logo-mark-centre {
-    clip-path: polygon(16% 49%, 32% 49%, 25% 74%);
-    --piece-x: 0px; --piece-y: -95px; --piece-r: 0deg; --piece-delay: .25s;
+.logo-mark-yellow {
+    --piece-x: 0px; --piece-y: -115px; --piece-r: 0deg; --piece-delay: .32s;
 }
-
 .logo-mark-right {
-    clip-path: polygon(24% 51.5%, 33.5% 51.5%, 33.5% 73.5%, 24% 73.5%);
-    --piece-x: 90px; --piece-y: 35px; --piece-r: 18deg; --piece-delay: .42s;
+    --piece-x: 105px; --piece-y: 45px; --piece-r: 24deg; --piece-delay: .52s;
 }
-
 .logo-word {
-    clip-path: polygon(37% 51%, 88% 51%, 88% 66%, 37% 66%);
-    --piece-x: 110px; --piece-y: -24px; --piece-r: 7deg; --piece-delay: .62s;
+    --piece-x: 125px; --piece-y: -35px; --piece-r: 8deg; --piece-delay: .76s;
 }
-
 .logo-subtitle {
-    clip-path: polygon(37% 66%, 88% 66%, 88% 74%, 37% 74%);
-    --piece-x: -100px; --piece-y: 28px; --piece-r: -6deg; --piece-delay: .82s;
+    --piece-x: -125px; --piece-y: 35px; --piece-r: -7deg; --piece-delay: .98s;
 }
 
 @keyframes madungeLogoAssemble {
@@ -266,7 +256,7 @@ button {
         filter: blur(5px);
         transform: translate3d(var(--piece-x), var(--piece-y), 0) rotate(var(--piece-r)) scale(.82);
     }
-    75% {
+    72% {
         opacity: 1;
         filter: blur(0);
         transform: translate3d(0, 0, 0) rotate(0) scale(1.035);
