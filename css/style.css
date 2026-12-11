@@ -215,20 +215,67 @@ button {
     text-align: center;
 }
 
-.loader-eyebrow {
-    display: block;
-    margin-bottom: 18px;
-    color: var(--gold-light);
-    text-transform: uppercase;
-    letter-spacing: .34em;
-    font-size: 9px;
+.madunge-loader-logo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    margin: 0 auto;
 }
 
-.loader-brand {
-    font-family: var(--serif);
-    font-size: clamp(35px, 7vw, 58px);
-    font-weight: 700;
-    letter-spacing: .12em;
+.madunge-logo-piece {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+    animation: madungeLogoAssemble .72s cubic-bezier(.2,.78,.24,1.12) var(--piece-delay) forwards;
+}
+
+/* Each image layer is clipped to one real part of the supplied logo. */
+.logo-mark-left {
+    clip-path: polygon(14.5% 51.5%, 22.7% 51.5%, 22.7% 73.5%, 14.5% 73.5%);
+    --piece-x: -90px; --piece-y: 30px; --piece-r: -18deg; --piece-delay: .08s;
+}
+
+.logo-mark-centre {
+    clip-path: polygon(16% 49%, 32% 49%, 25% 74%);
+    --piece-x: 0px; --piece-y: -95px; --piece-r: 0deg; --piece-delay: .25s;
+}
+
+.logo-mark-right {
+    clip-path: polygon(24% 51.5%, 33.5% 51.5%, 33.5% 73.5%, 24% 73.5%);
+    --piece-x: 90px; --piece-y: 35px; --piece-r: 18deg; --piece-delay: .42s;
+}
+
+.logo-word {
+    clip-path: polygon(37% 51%, 88% 51%, 88% 66%, 37% 66%);
+    --piece-x: 110px; --piece-y: -24px; --piece-r: 7deg; --piece-delay: .62s;
+}
+
+.logo-subtitle {
+    clip-path: polygon(37% 66%, 88% 66%, 88% 74%, 37% 74%);
+    --piece-x: -100px; --piece-y: 28px; --piece-r: -6deg; --piece-delay: .82s;
+}
+
+@keyframes madungeLogoAssemble {
+    0% {
+        opacity: 0;
+        filter: blur(5px);
+        transform: translate3d(var(--piece-x), var(--piece-y), 0) rotate(var(--piece-r)) scale(.82);
+    }
+    75% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) rotate(0) scale(1.035);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) rotate(0) scale(1);
+    }
 }
 
 .loader-line {
@@ -7766,3 +7813,13 @@ body {
     color: #fff !important;
 }
 .custom-select-menu button.selected { color: #e4c58a !important; }
+
+
+@media (prefers-reduced-motion: reduce) {
+    .madunge-logo-piece {
+        animation: none;
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+}
