@@ -56,7 +56,7 @@ window.addEventListener("load", () => {
 
         }, 250);
 
-    }, 1100);
+    }, 1900);
 
 });
 
