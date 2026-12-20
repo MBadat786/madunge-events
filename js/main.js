@@ -895,119 +895,128 @@ if (datePicker) {
 
 
 /* =========================================================
-   MADUNGE ENQUIRY FORM
+   MADUNGE ENQUIRY FORM — EMAIL + WHATSAPP
    ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     const projectForm = document.getElementById("projectForm");
-
     if (!projectForm) return;
 
+    const submitButton = projectForm.querySelector('button[type="submit"]');
+    const whatsappButton = projectForm.querySelector(".whatsapp-contact-button");
+    const formNote = projectForm.querySelector(".contact-form-note");
+    const recipientEmail = "sales@madunge.co.za";
+    const whatsappNumber = "27837638244";
 
-    projectForm.addEventListener("submit", (event) => {
+    function getEnquiryDetails() {
+        const values = Object.fromEntries(new FormData(projectForm).entries());
+        return {
+            name: values.name || "",
+            company: values.company || "Not specified",
+            email: values.email || "",
+            phone: values.phone || "Not specified",
+            projectType: values.eventType || "Not specified",
+            eventDate: values.eventDate || "Not specified",
+            eventLocation: values.eventLocation || "Not specified",
+            guests: values.guests || "Not specified",
+            budget: values.projectBudget || "Not provided",
+            message: values.message || ""
+        };
+    }
 
-        event.preventDefault();
-
-
-        /* -----------------------------------------
-           VALIDATE FORM
-        ----------------------------------------- */
-
-        if (!projectForm.checkValidity()) {
-
-            projectForm.reportValidity();
-
-            return;
-
-        }
-
-
-        /* -----------------------------------------
-           GET FORM DETAILS
-        ----------------------------------------- */
-
-        const name =
-            document.getElementById("name").value.trim();
-
-        const company =
-            document.getElementById("company").value.trim();
-
-        const email =
-            document.getElementById("email").value.trim();
-
-        const phone =
-            document.getElementById("phone").value.trim();
-
-        const eventType =
-            document.getElementById("eventType").value;
-
-        const eventDate =
-            document.getElementById("eventDate").value;
-
-        const eventLocation =
-            document.getElementById("eventLocation").value.trim();
-
-        const guests =
-            document.getElementById("guests").value;
-
-        const message =
-            document.getElementById("message").value.trim();
-
-
-        /* -----------------------------------------
-           EMAIL SUBJECT
-        ----------------------------------------- */
-
-        const subject =
-            `New Project Enquiry - ${name}`;
-
-
-        /* -----------------------------------------
-           BUILD EMAIL
-        ----------------------------------------- */
-
-        let emailBody =
-`Hello Madunge Events,
-
-I'd like to enquire about a project.
+    function buildWhatsAppMessage(details) {
+        return `NEW PROJECT ENQUIRY — MADUNGE EVENTS
 
 PROJECT DETAILS
-
-Project Type: ${eventType || "Not specified"}
-Event Date: ${eventDate || "Not specified"}
-Event Location: ${eventLocation || "Not specified"}
-Approximate Guests: ${guests || "Not specified"}
+Project type: ${details.projectType}
+Event date: ${details.eventDate}
+Event location: ${details.eventLocation}
+Approximate guests: ${details.guests}
+Estimated budget: ${details.budget}
 
 CONTACT DETAILS
-
-Name: ${name}
-Company / Organisation: ${company || "Not specified"}
-Email: ${email}
-Phone: ${phone || "Not specified"}
+Name: ${details.name}
+Company / organisation: ${details.company}
+Email: ${details.email}
+Phone: ${details.phone}
 
 PROJECT DESCRIPTION
+${details.message}`;
+    }
 
-${message}
+    if (whatsappButton) {
+        whatsappButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            if (!projectForm.checkValidity()) {
+                projectForm.reportValidity();
+                return;
+            }
+            const details = getEnquiryDetails();
+            const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildWhatsAppMessage(details))}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        });
+    }
 
-Kind regards,
-${name}`;
+    projectForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
+        if (!projectForm.checkValidity()) {
+            projectForm.reportValidity();
+            return;
+        }
 
-        /* -----------------------------------------
-           OPEN EMAIL
-        ----------------------------------------- */
+        const details = getEnquiryDetails();
+        const originalButtonText = submitButton ? submitButton.innerHTML : "";
 
-        const madungeEmail =
-            "sales@madunge.co.za";
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Sending enquiry…";
+        }
+        if (formNote) {
+            formNote.textContent = "Sending your enquiry securely to Madunge Events…";
+            formNote.setAttribute("role", "status");
+            formNote.setAttribute("aria-live", "polite");
+        }
 
+        const emailData = {
+            ...details,
+            _subject: `New Project Enquiry — ${details.name}`,
+            _template: "table",
+            _replyto: details.email
+        };
 
-        const mailtoURL =
-            `mailto:${madungeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+        try {
+            const response = await fetch(`https://formsubmit.co/ajax/${recipientEmail}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(emailData)
+            });
 
+            const result = await response.json();
+            if (!response.ok || result.success === false) {
+                throw new Error(result.message || "The email service could not accept the enquiry.");
+            }
 
-        window.location.href = mailtoURL;
-
+            if (formNote) {
+                formNote.textContent = "Thank you — your enquiry has been submitted. You can also use the WhatsApp button to send Madunge a copy directly.";
+            }
+            if (submitButton) {
+                submitButton.innerHTML = 'Enquiry submitted <i class="fa-solid fa-check"></i>';
+                submitButton.classList.add("form-success");
+            }
+        } catch (error) {
+            console.error("Madunge enquiry submission failed:", error);
+            if (formNote) {
+                formNote.textContent = "We couldn't send the email just now. Please use the WhatsApp button to send your enquiry directly to Madunge.";
+            }
+            if (submitButton) {
+                submitButton.innerHTML = originalButtonText;
+            }
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
     });
-
 });
