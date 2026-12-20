@@ -1002,32 +1002,8 @@
         }
     });
 
-    projectForm.addEventListener("submit", function(event) {
+    // Form submission and delivery are handled in js/main.js.
 
-        event.preventDefault();
-
-        const button =
-            projectForm.querySelector("button");
-
-        const originalText =
-            button.innerHTML;
-
-        const selectedBudget = budgetField.value || "Not provided";
-        button.innerHTML =
-            `Preview captured · ${selectedBudget}
-             <i class="fa-solid fa-check"></i>`;
-
-        button.classList.add("form-success");
-
-        setTimeout(() => {
-
-            button.innerHTML = originalText;
-
-            button.classList.remove("form-success");
-
-        }, 3500);
-
-    });
 
 </script>
 
