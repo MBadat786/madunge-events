@@ -20,6 +20,27 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+      .budget-planner{margin:10px 0 30px;padding:clamp(22px,4vw,34px);background:#171714;color:#f5f0e7;border:1px solid rgba(185,154,101,.35);position:relative;overflow:hidden}
+      .budget-planner:before{content:"";position:absolute;width:190px;height:190px;right:-95px;top:-105px;border:1px solid rgba(185,154,101,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(185,154,101,.035),0 0 0 44px rgba(185,154,101,.025);pointer-events:none}
+      .budget-kicker{display:block;color:#c5a875;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+      .budget-planner h3{color:#f5f0e7;font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(1.55rem,3vw,2.1rem);line-height:1.2;margin:0 0 9px}
+      .budget-planner>p{color:rgba(245,240,231,.7);font-size:.88rem;line-height:1.75;max-width:480px;margin:0 0 22px}
+      .budget-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .budget-option{min-height:54px;padding:12px 14px;text-align:left;border:1px solid rgba(245,240,231,.2);background:rgba(255,255,255,.035);color:rgba(245,240,231,.88);font:inherit;font-size:.83rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,color .2s ease,transform .2s ease}
+      .budget-option:hover{border-color:#c5a875;transform:translateY(-2px)}
+      .budget-option[aria-pressed="true"]{border-color:#c5a875;background:rgba(197,168,117,.16);color:#f4d9a7;box-shadow:inset 3px 0 #c5a875}
+      .budget-option span{display:block;color:#c5a875;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+      .budget-custom-wrap{display:none;margin-top:12px}.budget-custom-wrap.is-visible{display:block}
+      .budget-custom-wrap label{display:block;color:rgba(245,240,231,.8);font-size:.78rem;margin-bottom:8px}
+      .budget-custom-wrap input{width:100%;min-height:52px;padding:12px 14px;color:#f5f0e7;background:rgba(255,255,255,.06);border:1px solid rgba(245,240,231,.25);outline:none}
+      .budget-custom-wrap input:focus{border-color:#c5a875}.budget-custom-wrap input::placeholder{color:rgba(245,240,231,.42)}
+      .budget-selected-note{display:flex;align-items:flex-start;gap:10px;margin:17px 0 0;color:rgba(245,240,231,.62);font-size:.74rem;line-height:1.65}
+      .budget-selected-note i{color:#c5a875;margin-top:3px}
+      @media(max-width:480px){.budget-options{grid-template-columns:1fr}.budget-option{min-height:48px}}
+      @media(prefers-reduced-motion:reduce){.budget-option{transition:none}}
+    </style>
 </head>
 
 
@@ -697,6 +718,30 @@
 
 
 
+
+            <!-- PROJECT BUDGET PLANNER -->
+            <section class="budget-planner reveal" aria-labelledby="budgetPlannerTitle">
+                <span class="budget-kicker">A little planning goes a long way</span>
+                <h3 id="budgetPlannerTitle">Your vision. Your budget.</h3>
+                <p>Every project is different. Give us a comfortable budget range and we'll use it to understand your priorities and explore a suitable approach.</p>
+                <input type="hidden" id="projectBudget" name="projectBudget" value="">
+                <div class="budget-options" role="group" aria-label="Choose an estimated project budget">
+                    <button class="budget-option" type="button" data-budget="Under R2,500" aria-pressed="false"><span>Option 01</span>Under R2,500</button>
+                    <button class="budget-option" type="button" data-budget="R2,500 – R5,000" aria-pressed="false"><span>Option 02</span>R2,500 – R5,000</button>
+                    <button class="budget-option" type="button" data-budget="R5,000 – R10,000" aria-pressed="false"><span>Option 03</span>R5,000 – R10,000</button>
+                    <button class="budget-option" type="button" data-budget="R10,000 – R20,000" aria-pressed="false"><span>Option 04</span>R10,000 – R20,000</button>
+                    <button class="budget-option" type="button" data-budget="R20,000+" aria-pressed="false"><span>Option 05</span>R20,000+</button>
+                    <button class="budget-option" type="button" data-budget="Not sure yet — help me plan" aria-pressed="false"><span>Flexible</span>I'm not sure yet — help me plan</button>
+                    <button class="budget-option" type="button" data-budget="Custom amount" aria-pressed="false"><span>Your estimate</span>Enter a custom amount</button>
+                </div>
+                <div class="budget-custom-wrap" id="budgetCustomWrap">
+                    <label for="customBudgetAmount">Your estimated budget (R)</label>
+                    <input type="number" id="customBudgetAmount" min="1" step="1" inputmode="numeric" placeholder="e.g. 12500">
+                </div>
+                <p class="budget-selected-note"><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Your budget is simply a guide to help us understand your expectations. It is not a final quotation or a commitment, and you can leave this section blank.</span></p>
+            </section>
+
+
             <!-- MESSAGE -->
 
             <div class="form-group reveal">
@@ -926,6 +971,37 @@
     const projectForm =
         document.getElementById("projectForm");
 
+    const budgetField = document.getElementById("projectBudget");
+    const customBudgetWrap = document.getElementById("budgetCustomWrap");
+    const customBudgetAmount = document.getElementById("customBudgetAmount");
+    const budgetOptions = document.querySelectorAll(".budget-option");
+
+    budgetOptions.forEach((option) => {
+        option.addEventListener("click", () => {
+            budgetOptions.forEach((item) => item.setAttribute("aria-pressed", "false"));
+            option.setAttribute("aria-pressed", "true");
+            const choice = option.dataset.budget;
+            customBudgetWrap.classList.toggle("is-visible", choice === "Custom amount");
+            if (choice === "Custom amount") {
+                budgetField.value = customBudgetAmount.value
+                    ? "Custom amount: R" + customBudgetAmount.value
+                    : "Custom amount (not entered yet)";
+                customBudgetAmount.focus();
+            } else {
+                budgetField.value = choice;
+            }
+        });
+    });
+
+    customBudgetAmount.addEventListener("input", () => {
+        const customChoice = document.querySelector('.budget-option[data-budget="Custom amount"]');
+        if (customChoice && customChoice.getAttribute("aria-pressed") === "true") {
+            budgetField.value = customBudgetAmount.value
+                ? "Custom amount: R" + customBudgetAmount.value
+                : "Custom amount (not entered yet)";
+        }
+    });
+
     projectForm.addEventListener("submit", function(event) {
 
         event.preventDefault();
@@ -936,8 +1012,9 @@
         const originalText =
             button.innerHTML;
 
+        const selectedBudget = budgetField.value || "Not provided";
         button.innerHTML =
-            `Sample Enquiry Captured
+            `Preview captured · ${selectedBudget}
              <i class="fa-solid fa-check"></i>`;
 
         button.classList.add("form-success");
